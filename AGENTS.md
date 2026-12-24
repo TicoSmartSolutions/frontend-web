@@ -6,7 +6,7 @@ Site do cliente para consultar os débitos do veículo pela placa, simular o par
 
 Instalação no celular (PWA), login, avisos em tempo real e as ferramentas de erros e métricas do Firebase (Crashlytics, Performance Monitoring e Analytics) ficam para depois (ver [Melhorias futuras](https://github.com/TicoSmartSolutions/mcp/blob/main/README.md#melhorias-futuras)).
 
-Arquitetura **planejada**: o repositório ainda está vazio. A visão global está no [AGENTS.md do mcp](https://github.com/TicoSmartSolutions/mcp/blob/main/AGENTS.md).
+Primeira entrega implementada (consulta, simulação, pagamento e acompanhamento do pedido). A visão global está no [AGENTS.md do mcp](https://github.com/TicoSmartSolutions/mcp/blob/main/AGENTS.md).
 
 ## Responsabilidades
 
@@ -53,6 +53,31 @@ Avisos em tempo real (Firestore) e push (Firebase Cloud Messaging) substituem o 
 | Tokenização diferente em cada gateway | **Adapter** por SDK de gateway |
 | Simulação e formulário por forma de pagamento (PIX e cartão) | **Strategy** |
 | Status do protocolo e do pedido atualizando a tela | **Observer** (a tela assina o status, atualizado por polling) |
+
+## Estrutura do código
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/api/` | `apiClient` (Facade), decorator de `trace_id`, erros e tipos dos contratos. É o único lugar que chama o `api-gateway` |
+| `src/gateways/` | **Adapter** por SDK de gateway de cartão (`card-a`, `card-b`), registro por id e o transporte do SDK |
+| `src/features/consulta/` | Consulta pela placa, acompanhamento do protocolo, resultado e simulação (tela de consulta) |
+| `src/features/pagamento/` | Pagamento (**Strategy** por forma: PIX e cartão), fluxo idempotente do pedido, formulário do cartão e acompanhamento do pedido |
+| `src/pages/` | Uma página por arquivo, ligadas em `src/routes.tsx` |
+| `src/hooks/` | `usePolling` (para no estado final, no erro ou ao desmontar; sem chamadas sobrepostas) |
+| `src/components/` | Layout base e `ErrorMessage` (mostra o `trace_id`) |
+| `src/routePaths.ts`, `src/config.ts` | URLs das rotas e variáveis de ambiente (`VITE_API_URL`, `VITE_GATEWAY_SDK_URL`) |
+
+## Pagamento
+
+- **Opção**: a tela de pagamento lê `?opcao=TOTAL|SOMENTE_IPVA|SOMENTE_MULTAS` e deixa o cliente trocar. A URL é a fonte da escolha; se vier vazia ou desconhecida, vale a primeira opção devolvida pela API.
+- **Chave de idempotência**: cada tentativa de pagamento tem um UUID (`Idempotency-Key`). Quando o resultado é desconhecido (erro de rede, 502 ou 504) a mesma tentativa é reenviada com a mesma chave e o mesmo corpo. Em qualquer outro resultado (409, 422, recusa), a próxima tentativa usa chave nova. O botão fica desabilitado e uma trava síncrona ignora o clique duplo, então um clique duplo não cria dois pedidos.
+- **Cartão**: a tela pergunta o gateway (`gateway-cartao`), envia o cartão **direto** para `{VITE_GATEWAY_SDK_URL}/card-gateway/{card-a|card-b}/tokens` e manda à API só o token. Se o pedido voltar com `proximo_gateway`, tokeniza de novo nesse gateway e chama `POST /pedidos/{id}/pagamentos`. Se essa segunda tokenização falhar, a tela guarda o `pedido_id` (com link para o pedido) e a nova tentativa paga o mesmo pedido, sem criar outro. O número do cartão fica só na memória do formulário: não vai para a URL, para o estado do roteador, para o armazenamento do navegador nem para log, e é limpo depois do uso.
+- **`fetch`**: só dois arquivos podem chamar `fetch` (regra do ESLint): `src/api/httpTransport.ts` (API) e `src/gateways/gatewayTransport.ts` (SDK do gateway, sem `trace_id` e sem a URL base da API).
+- **Erros**: 409 (débito já em outro pedido ou consulta vencida) e 422 mostram a mensagem da API com o `trace_id` e um atalho para a consulta. Pagamento recusado fica na tela de pagamento, com o motivo; uma nova tentativa cria um novo pedido.
+- **PIX**: o código copia e cola e o prazo aparecem na tela do pedido (que sobrevive a recarregar a página).
+- **Pedido**: a tela consulta o pedido e o status de cada débito a cada 2 s e para no estado final. Exceção: pedido PIX `EXPIRADO` continua sendo consultado, a cada 15 s, porque um PIX pago depois do prazo vai para `EM_LIQUIDACAO`.
+- **Pagar novamente**: pedido `AGUARDANDO_PAGAMENTO` sem pagamento ativo (cartão indisponível ou com falha na tokenização, tentativa expirada, sem código PIX válido) mostra "Pagar novamente" (PIX ou cartão), pelos mesmos formulários e Strategies, chamando `POST /pedidos/{id}/pagamentos` com chave nova. Usa o `proximo_gateway` do pedido; sem ele, pergunta `gateway-cartao`. Enquanto `confirmando_pagamento` for `true` (cobrança com resultado ainda desconhecido), a tela mostra "Estamos confirmando o seu pagamento", continua consultando e **não** oferece pagar de novo (a API responderia 409). Com código PIX válido também não oferece. As opções (PIX e parcelas) vêm de `GET /consultas/{protocolo}/pagamentos`; se a consulta venceu, a tela avisa e o cliente faz uma nova consulta.
+- **Consulta com erro**: o 502 `PROVEDORES_INDISPONIVEIS` de uma consulta que terminou em `ERRO` não muda ao consultar de novo. "Tentar novamente" cria uma nova consulta (`POST /consultas`) com a mesma placa, que a tela guarda no estado do histórico do roteador (só placa, na sessão). Sem a placa (link aberto direto), a tela pede uma nova consulta.
 
 ## Observabilidade
 

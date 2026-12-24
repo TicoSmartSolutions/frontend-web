@@ -1,0 +1,28 @@
+{
+  "pedido_id": "PED-0002",
+  "protocolo": "PRT-0001",
+  "placa": "ABC1D23",
+  "opcao": "TOTAL",
+  "status": "EM_LIQUIDACAO",
+  "valor_total": 2732.16,
+  "pagamento": {
+    "forma": "CARTAO_CREDITO",
+    "parcelas": 6,
+    "valor_parcela": 455.36
+  },
+  "confirmando_pagamento": false,
+  "itens": [
+    {
+      "tipo": "IPVA",
+      "valor": 1800.0,
+      "vencimento": "2024-01-10",
+      "status": "GERANDO_BOLETO"
+    },
+    {
+      "tipo": "MULTA",
+      "valor": 555.93,
+      "vencimento": "2024-02-15",
+      "status": "PENDENTE"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "pedido_id": "PED-0001",
+  "protocolo": "PRT-0001",
+  "placa": "ABC1D23",
+  "opcao": "TOTAL",
+  "status": "AGUARDANDO_PAGAMENTO",
+  "valor_total": 2238.13,
+  "pagamento": {
+    "forma": "PIX",
+    "pix_copia_e_cola": "00020126580014br.gov.bcb.pix0136e2e-pix-code-0001520400005303986540522381305802BR5913DEBITOS E2E6009SAO PAULO62070503***6304ABCD",
+    "expira_em": "2099-12-31T23:59:59Z"
+  },
+  "confirmando_pagamento": false,
+  "itens": [
+    {
+      "tipo": "IPVA",
+      "valor": 1710.0,
+      "vencimento": "2024-01-10",
+      "status": "PENDENTE"
+    },
+    {
+      "tipo": "MULTA",
+      "valor": 528.13,
+      "vencimento": "2024-02-15",
+      "status": "PENDENTE"
+    }
+  ]
+}

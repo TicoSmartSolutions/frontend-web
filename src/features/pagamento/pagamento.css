@@ -1,0 +1,192 @@
+/* Styles of the payment and order screens (T-11). Mobile-first. */
+
+.pagamento__hint {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.pagamento .button:disabled,
+.pedido .button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pagamento__method {
+  margin: calc(var(--space) * 1.5) 0;
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pagamento__method h2 {
+  margin-top: 0;
+}
+
+/* Radio groups */
+
+.choice-group {
+  margin: 0 0 var(--space);
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.choice-group__legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.choice-group__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 2.75rem; /* comfortable touch target */
+  padding: 0.4rem 0;
+}
+
+.choice-group__item input {
+  margin-top: 0.4rem;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.choice-group__item label {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.choice-group__detail {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Card form */
+
+.card-form {
+  display: grid;
+  gap: var(--space);
+}
+
+.card-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.card-form__field input,
+.card-form__field select {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  background: var(--color-surface);
+  color: inherit;
+}
+
+.card-form__field input[aria-invalid='true'] {
+  border-color: var(--color-error-border);
+}
+
+.card-form__field input:focus-visible,
+.card-form__field select:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.card-form__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space);
+}
+
+.card-form__error {
+  margin: 0;
+  color: var(--color-error-border);
+  font-size: 0.875rem;
+}
+
+/* PIX */
+
+.pix-payment {
+  margin: var(--space) 0;
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pix-payment h2 {
+  margin-top: 0;
+}
+
+.pix-payment__code {
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 var(--space);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+/* Order */
+
+.pedido-status {
+  margin: var(--space) 0;
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pedido-status p {
+  margin: 0.25rem 0;
+}
+
+.pedido-resumo {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--space);
+  margin: var(--space) 0;
+}
+
+.pedido-resumo dt {
+  color: var(--color-muted);
+}
+
+.pedido-resumo dd {
+  margin: 0;
+}
+
+.pedido-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pedido-itens__item {
+  padding: 0.75rem var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pedido-itens__item p {
+  margin: 0.25rem 0;
+}
+
+@media (min-width: 48rem) {
+  .card-form__row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
