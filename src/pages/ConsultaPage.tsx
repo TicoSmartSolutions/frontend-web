@@ -3,7 +3,10 @@ import { isSearchFailedError } from '../api'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { ConsultaLoading } from '../features/consulta/ConsultaLoading'
 import { ConsultaResultado } from '../features/consulta/ConsultaResultado'
-import { plateFromLocationState } from '../features/consulta/consultaLocationState'
+import {
+  messageFromLocationState,
+  plateFromLocationState,
+} from '../features/consulta/consultaLocationState'
 import { useConsultaTracking } from '../features/consulta/useConsultaTracking'
 import { usePlateSubmission } from '../features/consulta/usePlateSubmission'
 import { paths } from '../routePaths'
@@ -13,8 +16,14 @@ import type { RouteParams } from '../routePaths'
 export function ConsultaPage() {
   const { protocolo } = useParams<keyof RouteParams>()
   const { state } = useLocation()
-  const { consulta, error, isLoading, retry } = useConsultaTracking(protocolo)
+  const { consulta, mensagem, error, isLoading, retry } =
+    useConsultaTracking(protocolo)
   const newQuery = usePlateSubmission()
+
+  // The message of the submission wins over the polling one ("already
+  // running"); without it (protocol search, direct link) the `GET` one is
+  // used. Before any message the generic loading text stays.
+  const pendingMessage = messageFromLocationState(state) ?? mensagem ?? undefined
 
   // A query that ended in `ERRO` stays failed: following it again never
   // works, so "Tentar novamente" starts a new query for the same plate.
@@ -28,7 +37,12 @@ export function ConsultaPage() {
     <section data-testid="page-consulta">
       <h1>Débitos do veículo</h1>
 
-      {isLoading && <ConsultaLoading />}
+      {isLoading && (
+        <ConsultaLoading
+          message={pendingMessage}
+          protocolo={pendingMessage === undefined ? undefined : protocolo}
+        />
+      )}
 
       {error !== null && (
         <div data-testid="consulta-error">

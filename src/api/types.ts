@@ -48,9 +48,11 @@ export interface Consulta {
   pagamentos: Pagamentos | null
 }
 
-/** Query still running (HTTP 202): only the protocol is known. */
+/** Query still running (HTTP 202): the protocol and the API message to show. */
 export interface ConsultaPendente {
   protocolo: string
+  /** User-facing text written by the API (new search or already running). */
+  mensagem: string
 }
 
 /** Outcome of creating or following a query. Final only when `concluida`. */

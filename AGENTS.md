@@ -12,7 +12,7 @@ Primeira entrega implementada (consulta, simulação, pagamento e acompanhamento
 
 Faz:
 
-- Telas de **consulta** (placa), **acompanhamento** pelo protocolo, **simulação** (PIX com desconto e cartão em até 12x), **escolha da opção** (total, só IPVA ou só multas) e **pagamento**.
+- Telas de **consulta** (placa), **busca por protocolo** (na tela inicial, com validação de UUID), **acompanhamento** pelo protocolo, **simulação** (PIX com desconto e cartão em até 12x), **escolha da opção** (total, só IPVA ou só multas) e **pagamento**.
 - **Tokeniza o cartão** no próprio navegador, pelo SDK (simulado) do gateway que a `payments-api` indicar antes do pagamento. O número do cartão não passa pelos nossos serviços. Se a `payments-api` devolver outro gateway (falha técnica), tokeniza de novo nele.
 - **Acompanhamento** da consulta e dos pedidos (status de cada débito até a liquidação), perguntando ao `api-gateway` de tempos em tempos (ver [Acompanhamento](#acompanhamento)).
 
@@ -31,7 +31,7 @@ Não faz:
 
 ## Acompanhamento
 
-1. Quando a consulta ainda não terminou, a tela recebe só o protocolo e pergunta ao `api-gateway` pelo resultado a cada poucos segundos (polling), até ele chegar ou dar erro.
+1. Quando a consulta ainda não terminou, a API responde na hora com o protocolo e uma `mensagem` (nunca fixada no frontend). A tela mostra a mensagem do `POST` (levada no estado da navegação) ou, sem ela (busca por protocolo ou link direto), a do `GET`; o polling não troca a do `POST`. Mostra também o protocolo e o aviso de que dá para sair da página. Ela pergunta ao `api-gateway` pelo resultado a cada 2 s (polling, sem recarregar a página), até ele chegar ou dar erro.
 2. Depois do pagamento, a tela do pedido pergunta da mesma forma pelo status do pedido e de cada débito (gerando boleto, agendado, liquidado ou manual).
 3. A tela para de perguntar quando o status fica final ou quando o cliente sai dela.
 
@@ -60,7 +60,7 @@ Avisos em tempo real (Firestore) e push (Firebase Cloud Messaging) substituem o 
 |---|---|
 | `src/api/` | `apiClient` (Facade), decorator de `trace_id`, erros e tipos dos contratos. É o único lugar que chama o `api-gateway` |
 | `src/gateways/` | **Adapter** por SDK de gateway de cartão (`card-a`, `card-b`), registro por id e o transporte do SDK |
-| `src/features/consulta/` | Consulta pela placa, acompanhamento do protocolo, resultado e simulação (tela de consulta) |
+| `src/features/consulta/` | Consulta pela placa e pelo protocolo (`PlateForm`, `ProtocolForm`), acompanhamento do protocolo, resultado e simulação (tela de consulta) |
 | `src/features/pagamento/` | Pagamento (**Strategy** por forma: PIX e cartão), fluxo idempotente do pedido, formulário do cartão e acompanhamento do pedido |
 | `src/pages/` | Uma página por arquivo, ligadas em `src/routes.tsx` |
 | `src/hooks/` | `usePolling` (para no estado final, no erro ou ao desmontar; sem chamadas sobrepostas) |

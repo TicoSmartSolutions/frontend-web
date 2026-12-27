@@ -37,7 +37,7 @@ O Vite lê as variáveis `VITE_*` **na hora do build** e as grava no pacote. No 
 |---|---|
 | `src/api/` | `apiClient` (Facade), decorator de `trace_id`, erros e tipos dos contratos |
 | `src/gateways/` | Adapter por SDK de gateway de cartão (`card-a`, `card-b`), registro e transporte do SDK |
-| `src/features/consulta/` | Consulta pela placa, acompanhamento do protocolo, resultado e simulação |
+| `src/features/consulta/` | Consulta pela placa e pelo protocolo, acompanhamento do protocolo, resultado e simulação |
 | `src/features/pagamento/` | Pagamento por PIX ou cartão (Strategy por forma), fluxo idempotente do pedido e acompanhamento do pedido |
 | `src/hooks/` | `usePolling` (para no estado final, no erro ou ao desmontar; sem chamadas sobrepostas) |
 | `src/components/` | Layout base e `ErrorMessage` (mostra o `trace_id`) |
@@ -51,8 +51,8 @@ Nenhum componente chama `fetch`: as chamadas passam por `apiClient`. A única ex
 
 | Rota | O que faz |
 |---|---|
-| `/` | Consulta pela placa |
-| `/consultas/:protocolo` | Acompanha a consulta, mostra débitos e simulação |
+| `/` | Consulta pela placa e busca pelo protocolo ("Já tem um protocolo?"; formato UUID, senão "Protocolo inválido. Confira o código recebido na consulta.") |
+| `/consultas/:protocolo` | Acompanha a consulta (mensagem da API, protocolo e aviso de que dá para sair da página; atualiza a cada 2 s), mostra débitos e simulação. Protocolo desconhecido mostra a mensagem de consulta não encontrada |
 | `/consultas/:protocolo/pagamento?opcao=TOTAL\|SOMENTE_IPVA\|SOMENTE_MULTAS` | Escolha da opção (o cliente pode trocar) e pagamento por PIX ou cartão |
 | `/pedidos/:pedidoId` | Status do pedido e de cada débito, com código PIX quando houver, "confirmando pagamento" e "Pagar novamente" quando o pedido espera pagamento sem cobrança ativa. Atualiza sozinho |
 

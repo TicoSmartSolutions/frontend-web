@@ -20,7 +20,8 @@ function isAbortError(error: unknown): boolean {
 /**
  * Sends the plate to the api-gateway and navigates to the tracking page of
  * the returned protocol. Both 200 and 202 go there: the page loads (and, if
- * still pending, polls) the result by protocol.
+ * still pending, polls) the result by protocol. The message of the 202 goes
+ * along in the navigation state.
  */
 export function usePlateSubmission(): UsePlateSubmissionResult {
   const navigate = useNavigate()
@@ -46,12 +47,17 @@ export function usePlateSubmission(): UsePlateSubmissionResult {
       setError(null)
 
       try {
-        const { consulta } = await apiClient.criarConsulta(
-          normalizePlate(placa),
-          { signal: controller.signal },
-        )
-        navigate(paths.consulta(consulta.protocolo), {
-          state: consultaLocationState(normalizePlate(placa)),
+        const normalizedPlate = normalizePlate(placa)
+        const resultado = await apiClient.criarConsulta(normalizedPlate, {
+          signal: controller.signal,
+        })
+        // Only a pending query (202) carries the message to show while waiting.
+        const mensagem =
+          resultado.situacao === 'pendente'
+            ? resultado.consulta.mensagem
+            : undefined
+        navigate(paths.consulta(resultado.consulta.protocolo), {
+          state: consultaLocationState(normalizedPlate, mensagem),
         })
       } catch (caught) {
         if (controller.signal.aborted || isAbortError(caught)) {

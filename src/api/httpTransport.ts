@@ -27,7 +27,7 @@ export interface HttpResponse {
 /** Sends a request; rejects only for network failures and aborts. */
 export type HttpTransport = (request: HttpRequest) => Promise<HttpResponse>
 
-/** Upper bound for one call; above the gateway long polling (5 s). */
+/** Upper bound for one call; above the longest gateway timeout (18 s). */
 const REQUEST_TIMEOUT_MS = 20_000
 
 const JSON_CONTENT_TYPE = 'application/json'

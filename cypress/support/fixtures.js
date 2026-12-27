@@ -15,8 +15,17 @@ export const PROTOCOLO = consulta.protocolo
 /** `GET /consultas/{protocolo}` 200: debts, summary and payment options. */
 export const consultaConcluida = consulta
 
-/** 202 of a query still running: only the protocol is known. */
-export const consultaPendente = { protocolo: PROTOCOLO }
+/** Messages the API gives to a pending query (RN-9), as test data. */
+export const MENSAGEM_NOVA_CONSULTA =
+  'Em breve você será notificado quando seus débitos estiverem prontos.'
+export const MENSAGEM_CONSULTA_EM_ANDAMENTO =
+  'Sua consulta já está em andamento. Em breve você será notificado.'
+
+/** 202 of a query still running: protocol and message of the API. */
+export const consultaPendente = {
+  protocolo: PROTOCOLO,
+  mensagem: MENSAGEM_NOVA_CONSULTA,
+}
 
 /** 200 of a plate with nothing to pay. */
 export const consultaSemDebitos = {

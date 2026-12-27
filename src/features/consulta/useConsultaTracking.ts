@@ -5,6 +5,8 @@ import { usePolling } from '../../hooks/usePolling'
 export interface UseConsultaTrackingResult {
   /** The finished query, or null while it is pending or failed. */
   consulta: Consulta | null
+  /** Message of the API for the pending query (`GET` 202), or null. */
+  mensagem: string | null
   /** Error that stopped the polling, or null. */
   error: unknown
   /** True while waiting for the first response or for a pending query. */
@@ -29,8 +31,12 @@ export function useConsultaTracking(
 
   const consulta = data?.situacao === 'concluida' ? data.consulta : null
 
+  const mensagem =
+    data?.situacao === 'pendente' ? data.consulta.mensagem || null : null
+
   return {
     consulta,
+    mensagem,
     error,
     isLoading: error === null && isPolling,
     retry: restart,
